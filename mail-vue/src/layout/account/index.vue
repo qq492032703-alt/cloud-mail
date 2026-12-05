@@ -7,19 +7,30 @@
     <div class="filter-bar">
       <el-input v-model="searchKey" placeholder="搜索邮箱地址" clearable size="small">
         <template #prefix>
-          <Icon icon="ion:search-outline" width="15" height="15"/>
+          <Icon icon="iconoir:search" width="15" height="15"/>
         </template>
       </el-input>
-      <div class="chips-row">
-        <div class="domain-chips" :class="{expanded: chipsExpanded}">
-          <span class="chip" :class="{active: !domainFilter}" @click="domainFilter = ''"><Icon v-if="!domainFilter" class="chip-check" icon="ion:checkmark" width="13" height="13"/>全部 {{ accounts.length }}</span>
-          <span v-for="d in domainOptions" :key="d" class="chip" :class="{active: domainFilter === d}"
-                @click="domainFilter = domainFilter === d ? '' : d"><Icon v-if="domainFilter === d" class="chip-check" icon="ion:checkmark" width="13" height="13"/>{{ d }} · {{ countByDomain(d) }}</span>
-        </div>
-        <button class="chips-toggle" @click="chipsExpanded = !chipsExpanded">
-          {{ chipsExpanded ? '收起' : '展开' }}
-          <Icon :icon="chipsExpanded ? 'ion:chevron-up' : 'ion:chevron-down'" width="13" height="13"/>
+      <div class="domain-filter" ref="domainFilterRef">
+        <button class="domain-bar" :class="{open: domainOpen}" type="button" @click="domainOpen = !domainOpen">
+          <span class="domain-bar-label">{{ domainFilter || '全部域名' }}</span>
+          <span class="domain-bar-count">{{ domainFilter ? countByDomain(domainFilter) : accounts.length }}</span>
+          <Icon class="domain-bar-chevron" icon="mingcute:down-small-fill" width="16" height="16"/>
         </button>
+        <Transition name="domain-pop">
+        <div class="domain-panel" v-if="domainOpen">
+          <div class="domain-row" :class="{active: !domainFilter}" @click="selectDomain('')">
+            <span class="domain-check"><Icon v-if="!domainFilter" icon="ion:checkmark" width="14" height="14"/></span>
+            <span class="domain-name">全部域名</span>
+            <span class="domain-count">{{ accounts.length }}</span>
+          </div>
+          <div v-for="d in domainOptions" :key="d" class="domain-row" :class="{active: domainFilter === d}"
+               @click="selectDomain(d)">
+            <span class="domain-check"><Icon v-if="domainFilter === d" icon="ion:checkmark" width="14" height="14"/></span>
+            <span class="domain-name">{{ d }}</span>
+            <span class="domain-count">{{ countByDomain(d) }}</span>
+          </div>
+        </div>
+        </Transition>
       </div>
     </div>
     <el-scrollbar class="scrollbar" ref="scrollbarRef">
@@ -31,19 +42,19 @@
           <div class="account">
             {{ item.email }}
           </div>
-          <div class="remark" v-if="item.remark">{{ item.remark }}</div>
-          <div class="opt">
-            <div class="send-email" @click.stop>
-              <Icon @click="setAllReceive(item)" v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
-              <Icon @click="setAllReceive(item)" v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
-              <span class="latest-time" v-if="item.latestEmailTime">{{ fmtLatest(item.latestEmailTime) }}</span>
+          <div class="meta-row">
+            <div class="meta-left" @click.stop>
+              <Icon class="receive-toggle" @click="setAllReceive(item)" v-if="!item.allReceive" icon="eva:email-fill" width="18" height="18" color="#fccb1a"/>
+              <Icon class="receive-toggle" @click="setAllReceive(item)" v-else icon="flat-color-icons:folder" width="18" height="18" color="#23c4f1" />
+              <span class="remark" v-if="item.remark" :title="item.remark">{{ item.remark }}</span>
             </div>
-            <div class="settings" @click.stop>
-              <Icon icon="fluent-color:clipboard-24" width="22" height="22" @click.stop="copyAccount(item.email)"/>
-              <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"
+            <div class="meta-right" @click.stop>
+              <span class="latest-time" v-if="item.latestEmailTime">{{ fmtLatest(item.latestEmailTime) }}</span>
+              <Icon class="act" icon="fluent-color:clipboard-24" width="18" height="18" @click.stop="copyAccount(item.email)"/>
+              <Icon class="act" icon="fluent:settings-24-filled" width="18" height="18" color="#909399"
                     v-if="showNullSetting(item)"/>
               <el-dropdown v-else>
-                <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                <Icon class="act" icon="fluent:settings-24-filled" width="18" height="18" color="#909399"/>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item @click="openRemark(item)">备注</el-dropdown-item>
@@ -65,10 +76,10 @@
           <el-skeleton v-for="i in skeletonRows" :key="i" animated>
             <template #template>
               <el-card class="item">
-                <el-skeleton-item variant="p" style="width: 70%; height: 20px; margin-bottom: 25px"/>
-                <div style="display: flex; justify-content: space-between">
-                  <el-skeleton-item variant="text" style="width: 20px"/>
-                  <el-skeleton-item variant="text" style="width: 20px"/>
+                <el-skeleton-item variant="text" style="width: 70%; height: 14px"/>
+                <div style="display: flex; justify-content: space-between; margin-top: 9px">
+                  <el-skeleton-item variant="text" style="width: 38%"/>
+                  <el-skeleton-item variant="text" style="width: 44px"/>
                 </div>
               </el-card>
             </template>
@@ -80,10 +91,10 @@
           <el-skeleton animated>
             <template #template>
               <el-card class="item">
-                <el-skeleton-item variant="p" style="width: 70%; height: 20px; margin-bottom: 20px"/>
-                <div style="display: flex; justify-content: space-between">
-                  <el-skeleton-item variant="text" style="width: 20px"/>
-                  <el-skeleton-item variant="text" style="width: 20px"/>
+                <el-skeleton-item variant="text" style="width: 70%; height: 14px"/>
+                <div style="display: flex; justify-content: space-between; margin-top: 9px">
+                  <el-skeleton-item variant="text" style="width: 38%"/>
+                  <el-skeleton-item variant="text" style="width: 44px"/>
                 </div>
               </el-card>
             </template>
@@ -94,10 +105,10 @@
           <div>{{ $t('noMoreData') }}</div>
         </div>
         <div class="empty" v-if="noLoading && accounts.length === 0">
-          <el-empty :description="$t('noMessagesFound')"/>
+          <el-empty :image-size="64" :description="$t('noMessagesFound')"/>
         </div>
         <div class="empty" v-if="noLoading && accounts.length > 0 && displayCount === 0">
-          <el-empty description="没有符合条件的邮箱"/>
+          <el-empty :image-size="64" description="没有符合条件的邮箱"/>
         </div>
       </div>
 
@@ -166,7 +177,7 @@
 </template>
 <script setup>
 import {Icon} from "@iconify/vue";
-import {computed, nextTick, reactive, ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, reactive, ref, watch} from "vue";
 import {
   accountList,
   accountAdd,
@@ -198,8 +209,28 @@ const domainList = computed(() => settingStore.domainList)
 const accounts = reactive([])
 const searchKey = ref('')
 const domainFilter = ref('')
-const chipsExpanded = ref(localStorage.getItem('account-chips-expanded') === '1')
-watch(chipsExpanded, (v) => localStorage.setItem('account-chips-expanded', v ? '1' : '0'))
+const domainOpen = ref(false)
+const domainFilterRef = ref(null)
+function selectDomain(d) {
+  domainFilter.value = d
+  domainOpen.value = false
+}
+function onDomainDocClick(e) {
+  if (domainOpen.value && domainFilterRef.value && !domainFilterRef.value.contains(e.target)) {
+    domainOpen.value = false
+  }
+}
+function onDomainKeydown(e) {
+  if (e.key === 'Escape') domainOpen.value = false
+}
+onMounted(() => {
+  document.addEventListener('click', onDomainDocClick)
+  document.addEventListener('keydown', onDomainKeydown)
+})
+onUnmounted(() => {
+  document.removeEventListener('click', onDomainDocClick)
+  document.removeEventListener('keydown', onDomainKeydown)
+})
 const domainOf = (email) => (String(email || '').split('@')[1] || '').toLowerCase()
 const domainOptions = computed(() => {
   const seen = []
@@ -688,114 +719,234 @@ path[fill="#ffdda1"] {
   flex-direction: column;
 
   .filter-bar {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--el-border-color);
+    padding: 8px 12px 10px;
+    border-bottom: 1px solid var(--cm-hairline);
 
+    /* Quieter than the global header search: smaller, soft fill, no border */
     :deep(.el-input__wrapper) {
-      border-radius: 999px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--cm-surface-3);
+      box-shadow: none;
+      padding: 0 10px;
     }
 
-    .chips-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
+    :deep(.el-input__inner) {
+      font-size: 13px;
+    }
+
+    :deep(.el-input__prefix) {
+      color: var(--cm-text-secondary);
+    }
+
+    .domain-filter {
+      position: relative;
       margin-top: 8px;
     }
 
-    .domain-chips {
-      flex: 1;
-      min-width: 0;
+    .domain-bar {
+      width: 100%;
+      height: 32px;
       display: flex;
-      flex-wrap: nowrap;
-      overflow: hidden;
-      max-height: 24px;
-      gap: 6px;
-    }
-
-    .domain-chips.expanded {
-      flex-wrap: wrap;
-      overflow: visible;
-      max-height: none;
-    }
-
-    .chips-toggle {
-      flex-shrink: 0;
-      display: inline-flex;
       align-items: center;
-      gap: 2px;
-      height: 24px;
-      padding: 0 9px;
-      font-size: 12px;
-      border-radius: 999px;
-      border: 1px solid var(--el-border-color);
-      background: var(--el-bg-color);
-      color: var(--el-text-color-regular);
+      gap: 6px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--cm-surface-3);
+      color: var(--cm-text);
+      font-family: inherit;
+      font-size: 13px;
       cursor: pointer;
+      transition: background-color 150ms var(--cm-ease), border-color 150ms var(--cm-ease);
+
+      &:hover {
+        border-color: var(--cm-hairline);
+      }
+
+      /* Motion Prompt #053 · MIT License (c) 2026 Shohei Ohtaki
+         Trigger border turns accent while the dropdown is open */
+      &.open {
+        border-color: var(--cm-accent);
+        background: var(--cm-surface-2);
+      }
+
+      .domain-bar-label {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        font-weight: 500;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .domain-bar-count {
+        font-size: 12px;
+        color: var(--cm-text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .domain-bar-chevron {
+        color: var(--cm-text-secondary);
+        flex-shrink: 0;
+        transition: transform var(--cm-motion-panel) var(--cm-ease-out);
+      }
+
+      &.open .domain-bar-chevron {
+        transform: rotate(180deg);
+      }
     }
 
-      .chip {
+    /* Motion Prompt #053 · MIT License (c) 2026 Shohei Ohtaki
+       Open 220ms (panel tier) easeOutCubic, fade + 6px slide;
+       close 150ms easeInOutCubic */
+    .domain-pop-enter-active {
+      transition: opacity var(--cm-motion-panel) var(--cm-ease-out), transform var(--cm-motion-panel) var(--cm-ease-out);
+    }
+
+    .domain-pop-leave-active {
+      transition: opacity 150ms var(--cm-ease-inout), transform 150ms var(--cm-ease-inout);
+    }
+
+    .domain-pop-enter-from,
+    .domain-pop-leave-to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .domain-pop-enter-active,
+      .domain-pop-leave-active {
+        transition-duration: 1ms;
+      }
+      .domain-pop-enter-from,
+      .domain-pop-leave-to {
+        transform: none;
+      }
+      .domain-bar-chevron {
+        transition: none;
+      }
+    }
+
+    /* Floating glass panel — glass is reserved for floating control layers */
+    .domain-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--cm-glass-bg-strong);
+      -webkit-backdrop-filter: var(--cm-glass-filter);
+      backdrop-filter: var(--cm-glass-filter);
+      border: 1px solid var(--cm-hairline);
+      box-shadow: var(--cm-shadow-pop);
+
+      @media (prefers-reduced-transparency: reduce) {
+        background: var(--cm-surface);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    /* Motion Prompt #061 · MIT License (c) 2026 Shohei Ohtaki
+       Selected row: check mark + accent soft fill */
+    .domain-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--cm-text);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 120ms var(--cm-ease);
+
+      &:hover {
+        background: var(--cm-surface-3);
+      }
+
+      .domain-check {
+        width: 16px;
         flex-shrink: 0;
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        gap: 3px;
+        color: var(--cm-accent);
+      }
+
+      .domain-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .domain-count {
         font-size: 12px;
-        line-height: 1;
-        padding: 5px 9px;
-        border-radius: 999px;
-        border: 1px solid transparent;
-        background: var(--el-fill-color-light);
-        color: var(--el-text-color-regular);
-        cursor: pointer;
-        user-select: none;
-        transition: all 0.15s ease-out;
+        color: var(--cm-text-secondary);
+        font-variant-numeric: tabular-nums;
       }
 
-      /* Motion Prompt #061 Filter chips: active chip turns light blue with a check, 0.15s ease-out */
-      .chip.active {
-        background: var(--el-color-primary-light-9);
-        color: var(--el-color-primary);
-        border-color: var(--el-color-primary-light-5);
+      &.active {
+        background: var(--cm-accent-soft);
+        color: var(--cm-accent);
         font-weight: 600;
-      }
 
-      .chip-check {
-        animation: chip-in 0.15s ease-out;
+        .domain-count {
+          color: var(--cm-accent);
+        }
       }
+    }
   }
 
-  @keyframes chip-in {
-    from { opacity: 0; transform: scale(0.5); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
+  /* Sticky group header: regular glass + hairline while stuck;
+     solid surface when backdrop-filter is unavailable or reduced */
   .group-head {
+    position: sticky;
+    top: 0;
+    z-index: 6;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: #909399;
-    padding: 10px 12px 6px;
+    letter-spacing: 0.02em;
+    color: var(--cm-text-secondary);
+    padding: 9px 14px 6px;
+    background: var(--cm-glass-bg);
+    -webkit-backdrop-filter: var(--cm-glass-filter);
+    backdrop-filter: var(--cm-glass-filter);
+    box-shadow: inset 0 -1px 0 0 var(--cm-hairline);
 
-    &::before {
-      content: '';
-      width: 3px;
-      height: 12px;
-      border-radius: 2px;
-      background: var(--el-color-primary);
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      background: var(--cm-surface);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--cm-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     .group-count {
-      margin-left: 2px;
       font-weight: 400;
-      color: var(--el-color-primary);
+      font-size: 11px;
+      color: var(--cm-text-tertiary);
+      font-variant-numeric: tabular-nums;
     }
   }
 
   .head-opt {
     display: flex;
     align-items: center;
-    height: 38px;
+    height: 44px;
     box-shadow: var(--header-actions-border);
     padding-left: 10px;
     padding-right: 10px;
@@ -846,58 +997,84 @@ path[fill="#ffdda1"] {
 
   .item {
     background-color: var(--el-bg-color);
-    border-radius: 8px;
-    padding: 10px;
-    margin-bottom: 8px;
-    margin-left: 10px;
-    margin-right: 10px;
+    border: 1px solid var(--cm-hairline);
+    border-radius: var(--cm-radius-md);
+    padding: 10px 12px;
+    margin: 0 8px 6px;
     cursor: pointer;
-    transition: border-color 0.15s ease-out;
+    transition: border-color 150ms var(--cm-ease);
 
     &:hover {
-      border-color: var(--el-color-primary-light-5);
+      border-color: var(--cm-hairline-strong);
+    }
+
+    &:hover .act,
+    &:focus-within .act {
+      opacity: 1;
     }
 
     .account {
-      font-weight: 400;
-      font-size: 15px;
-      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 13.5px;
+      line-height: 1.35;
+      margin-bottom: 5px;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
 
-    .remark {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--el-text-color-secondary);
-      margin-bottom: 10px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .opt {
+    .meta-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      color: #888;
+      gap: 8px;
+      min-height: 18px;
+    }
 
-      .settings {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+
+      .receive-toggle {
+        flex-shrink: 0;
+        cursor: pointer;
       }
 
-      .send-email {
-        display: flex;
-        align-items: center;
+      .remark {
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--cm-text-secondary);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
 
-        .latest-time {
-          margin-left: 6px;
-          font-size: 11px;
-          color: var(--el-text-color-secondary);
-          white-space: nowrap;
+    .meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+
+      .latest-time {
+        font-size: 11px;
+        color: var(--cm-text-tertiary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* Card actions reveal on hover / keyboard focus (120ms, fast tier);
+         always visible on touch devices that have no hover */
+      .act {
+        display: flex;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity var(--cm-motion-fast) var(--cm-ease);
+
+        @media (hover: none) {
+          opacity: 0.55;
         }
       }
     }
@@ -905,10 +1082,6 @@ path[fill="#ffdda1"] {
     :deep(.el-card__body) {
       padding: 0;
     }
-  }
-
-  .item:first-child {
-    margin-top: 10px;
   }
 
   .item-choose {
@@ -963,7 +1136,5 @@ path[fill="#ffdda1"] {
   pointer-events: none;
   position: fixed;
 }
-
-/* Motion Prompt #061 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#061 */
 
 </style>

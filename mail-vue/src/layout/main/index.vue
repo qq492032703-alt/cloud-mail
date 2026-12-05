@@ -102,6 +102,8 @@ const handleResize = () => {
 </script>
 <style lang="scss" scoped>
 
+/* Motion Prompt #050 · MIT License (c) 2026 Shohei Ohtaki
+   Drawer: panel slides 380ms easeOutCubic, scrim fades to 0.36 */
 .block-show {
   position: fixed;
   @media (max-width: 767px) {
@@ -111,20 +113,20 @@ const handleResize = () => {
     height: 100%;
     width: 100%;
     background: #000000;
-    opacity: 0.6;
+    opacity: 0.36;
     z-index: 10;
-    transition: all 300ms;
+    transition: opacity var(--cm-motion-drawer) var(--cm-ease-out);
   }
 }
 
 .block-hide {
   position: fixed;
   pointer-events: none;
-  transition: all 300ms;
+  transition: opacity var(--cm-motion-drawer) var(--cm-ease-out);
 }
 
 .show {
-  transition: transform 250ms var(--cm-ease), opacity 250ms var(--cm-ease);
+  transition: transform var(--cm-motion-drawer) var(--cm-ease-out), opacity var(--cm-motion-drawer) var(--cm-ease-out);
   @media (max-width: 767px) {
     position: fixed;
     z-index: 100;
@@ -133,7 +135,7 @@ const handleResize = () => {
 }
 
 .hide {
-  transition: transform 250ms var(--cm-ease), opacity 250ms var(--cm-ease);
+  transition: transform var(--cm-motion-drawer) var(--cm-ease-out), opacity var(--cm-motion-drawer) var(--cm-ease-out);
   position: fixed;
   transform: translateX(-100%);
   opacity: 0;

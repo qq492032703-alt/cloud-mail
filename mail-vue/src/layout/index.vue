@@ -19,6 +19,7 @@
     </el-container>
   </el-container>
   <writer ref="writerRef" />
+  <CmdK />
 </template>
 
 <script setup>
@@ -28,6 +29,7 @@ import Main from '@/layout/main/index.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import {useUiStore} from "@/store/ui.js";
 import writer from '@/layout/write/index.vue'
+import CmdK from '@/layout/cmdk/index.vue'
 
 const uiStore = useUiStore();
 const writerRef = ref({})
@@ -50,19 +52,21 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+/* Motion Prompt #050 · MIT License (c) 2026 Shohei Ohtaki
+   Sidebar drawer: 380ms easeOutCubic slide, scrim to 0.36 */
 .el-aside-hide {
   position: fixed;
   left: 0;
   height: 100%;
   z-index: 100;
   transform: translateX(-100%);
-  transition: transform 250ms var(--cm-ease);
+  transition: transform var(--cm-motion-drawer) var(--cm-ease-out);
 }
 
 .aside-show {
   box-shadow: inset -1px 0 0 0 var(--cm-hairline);
   transform: translateX(0);
-  transition: transform 250ms var(--cm-ease);
+  transition: transform var(--cm-motion-drawer) var(--cm-ease-out);
   z-index: 101;
   @media (max-width: 1025px) {
     position: fixed;
@@ -76,7 +80,7 @@ onBeforeUnmount(() => {
 
 .el-aside {
   width: auto;
-  transition: transform 250ms var(--cm-ease);
+  transition: transform var(--cm-motion-drawer) var(--cm-ease-out);
   background: var(--cm-bg);
 }
 
@@ -127,11 +131,11 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(0, 0, 0, 0.36);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   z-index: 99;
-  transition: opacity 250ms var(--cm-ease);
+  transition: opacity var(--cm-motion-drawer) var(--cm-ease-out);
 }
 
 .overlay-hide {

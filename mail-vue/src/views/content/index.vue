@@ -18,6 +18,7 @@
         </div>
         <div class="content">
           <div class="email-info">
+            <div class="sender-avatar">{{ senderInitial }}</div>
             <div class="address-meta">
               <div class="send"><span class="send-source">{{$t('from')}}</span>
                 <div class="send-name" ref="sendNameRef" :class="{ 'is-wrapped': senderWrapped }">
@@ -124,6 +125,11 @@ const email = computed(() => emailStore.contentData.email || {
 })
 
 const ccText = computed(() => formateReceive(email.value.cc))
+
+const senderInitial = computed(() => {
+  const s = String(email.value.name || email.value.sendEmail || '?').trim()
+  return s.charAt(0).toUpperCase()
+})
 
 const sentViaEmail = computed(() => {
   const raw = String(email.value.senderEmail || '').trim()
@@ -331,10 +337,11 @@ const handleDelete = () => {
 }
 
 .header-actions {
-  padding: 9px 15px 9px;
+  height: 44px;
+  padding: 0 10px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 6px;
   box-shadow: var(--header-actions-border);
   font-size: 18px;
   .star {
@@ -345,29 +352,45 @@ const handleDelete = () => {
   }
   .icon {
     cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    transition: background-color 150ms var(--cm-ease), color 150ms var(--cm-ease);
+
+    &:hover {
+      color: var(--cm-accent);
+      background: var(--cm-surface-3);
+    }
   }
 }
 
 
 .scrollbar {
-  height: calc(100% - 38px);
+  height: calc(100% - 44px);
   width: 100%;
 }
 
 .container {
   font-size: 14px;
-  padding-left: 20px;
-  padding-right: 20px;
-  padding-top: 10px;
+  max-width: 908px;
+  margin: 0 auto;
+  padding: 18px 24px 32px;
+  /* Reading view entry: 220ms fade + 4px rise — the one place
+     displacement is allowed. Fade only under reduced motion. */
+  animation: cm-content-in var(--cm-motion-panel) var(--cm-ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: cm-content-fade;
+  }
   @media (max-width: 1023px) {
-    padding-left: 15px;
-    padding-right: 15px;
+    padding: 14px 15px 24px;
   }
 
   .email-title {
     font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
   }
 
   .htm-scrollbar {
@@ -378,11 +401,11 @@ const handleDelete = () => {
     flex-direction: column;
 
     .att {
-      margin-top: 30px;
-      margin-bottom: 30px;
+      margin-top: 24px;
+      margin-bottom: 24px;
       border: 1px solid var(--light-border-color);
-      padding: 14px;
-      border-radius: 6px;
+      padding: 12px;
+      border-radius: var(--cm-radius-md);
       width: fit-content;
       .att-box {
         min-width: min(410px,calc(100vw - 60px));
@@ -452,16 +475,41 @@ const handleDelete = () => {
     }
 
     .email-info {
-
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      column-gap: 12px;
       border-bottom: 1px solid var(--light-border-color);
-      margin-bottom: 20px;
-      padding-bottom: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+
+      .sender-avatar {
+        grid-row: 1;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--cm-accent-soft);
+        color: var(--cm-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        user-select: none;
+      }
+
+      .address-meta {
+        grid-column: 2;
+      }
+
+      .email-msg {
+        grid-column: 2;
+      }
       @media (max-width: 1024px) {
-        margin-bottom: 15px;
+        margin-bottom: 12px;
       }
       .date {
-        color: var(--regular-text-color);
-        margin-bottom: 6px;
+        color: var(--cm-text-secondary);
+        font-size: 12px;
       }
 
       .email-msg {
@@ -474,8 +522,9 @@ const handleDelete = () => {
         display: grid;
         grid-template-columns: max-content minmax(0, 1fr);
         column-gap: 10px;
-        row-gap: 6px;
+        row-gap: 4px;
         align-items: baseline;
+        line-height: 1.45;
       }
 
       .send,
@@ -530,7 +579,9 @@ const handleDelete = () => {
       .send-source,
       .source {
         white-space: nowrap;
-        font-weight: bold;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--cm-text-secondary);
         text-align: left;
       }
     }
@@ -550,13 +601,25 @@ const handleDelete = () => {
 
 .email-text {
   font-family: inherit;
+  font-size: 14px;
+  line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
   margin: 0;
 }
 
 .bottom-distance {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+}
+
+@keyframes cm-content-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cm-content-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 

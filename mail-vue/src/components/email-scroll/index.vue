@@ -49,7 +49,7 @@
                            v-model="item.checked"
                            :disabled="!item.checked && isSelectMax"
                            @click.stop></el-checkbox>
-              <div @click.stop="starChange(item)" class="pc-star" v-if="showStar">
+              <div @click.stop="starChange(item)" class="pc-star" :class="{ 'is-starred': !!item.isStar }" v-if="showStar">
                 <Icon v-if="item.isStar" icon="fluent-color:star-16" width="20" height="20"/>
                 <Icon v-else icon="solar:star-line-duotone" width="18" height="18"/>
               </div>
@@ -139,7 +139,13 @@
                        :showUserInfo="showUserInfo"
                        :type="type"/>
       <div class="empty" v-if="noLoading && emailList.length === 0 && !loading">
-        <el-empty :image-size="isMobile ? 120 : null" :description="$t('noMessagesFound')"/>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <Icon icon="mdi:email-outline" width="26" height="26"/>
+          </div>
+          <div class="empty-title">{{ $t('noMessagesFound') }}</div>
+          <div class="empty-sub">{{ $t('emptyMailSub') }}</div>
+        </div>
       </div>
     </div>
     <el-dropdown
@@ -405,9 +411,9 @@ const list = computed(() => {
 
 const itemHeight = computed(() => {
     if (props.type === 'all-email') {
-      return isMobile.value ? 132 : 65;
+      return isMobile.value ? 124 : 60;
     } else  {
-      return isMobile.value ? 83 : 48;
+      return isMobile.value ? 78 : 44;
     }
 })
 
@@ -1002,6 +1008,41 @@ function renderHighlight(value) {
     width: 100%;
   }
 
+  /* Compact empty state — no giant illustration */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cm-accent-soft);
+      color: var(--cm-accent);
+      margin-bottom: 14px;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--cm-text);
+      line-height: 1.4;
+    }
+
+    .empty-sub {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--cm-text-secondary);
+      line-height: 1.5;
+    }
+  }
+
   .noLoading {
     display: flex;
     justify-content: center;
@@ -1044,7 +1085,7 @@ function renderHighlight(value) {
 
 :deep(.email-row) {
   display: flex;
-  padding: 8px 0;
+  padding: 10px 0;
   justify-content: space-between;
   box-shadow: var(--header-actions-border);
   cursor: pointer;
@@ -1052,9 +1093,9 @@ function renderHighlight(value) {
   position: relative;
   /* Long list (100+ rows): flat only — background colour change, nothing else */
   transition: background-color 150ms var(--cm-ease);
-  height: 48px;
+  height: 44px;
   @media (max-width: 1366px) {
-    height: 83px;
+    height: 78px;
   }
 
   @media (pointer: coarse) {
@@ -1062,9 +1103,9 @@ function renderHighlight(value) {
     user-select: none;
   }
   &.all-email {
-    height: 65px;
+    height: 60px;
     @media (max-width: 1366px) {
-      height: 132px;
+      height: 124px;
     }
   }
   .user-info {
@@ -1106,14 +1147,14 @@ function renderHighlight(value) {
   .checkbox {
     display: flex;
     padding-left: 15px;
-    padding-right: 20px;
+    padding-right: 14px;
     justify-content: center;
   }
 
   .all-email-checkbox {
     display: flex;
     padding-left: 15px;
-    padding-right: 20px;
+    padding-right: 14px;
     justify-content: center;
     @media (min-width: 1367px) {
       justify-content: start;
@@ -1264,6 +1305,7 @@ function renderHighlight(value) {
         white-space: nowrap;
         text-overflow: ellipsis;
         min-width: 0;
+        font-size: 14px;
       }
 
       .email-content {
@@ -1271,6 +1313,7 @@ function renderHighlight(value) {
         white-space: nowrap;
         text-overflow: ellipsis;
         padding-left: 10px;
+        font-size: 13px;
         color: var(--email-scroll-content-color);
         @media (max-width: 1366px) {
           padding-left: 0;
@@ -1322,9 +1365,31 @@ function renderHighlight(value) {
   display: none;
 }
 
+/* Row action reveal: the star fades in on hover / focus-within (120ms);
+   a starred row keeps its star. Touch devices (no hover) always show it.
+   The fill itself cross-fades in 150ms when toggled. */
 .pc-star {
   display: flex;
-  width: 40px;
+  width: 32px;
+  opacity: 0;
+  transition: opacity var(--cm-motion-fast) var(--cm-ease);
+
+  svg {
+    transition: opacity 150ms var(--cm-ease), color 150ms var(--cm-ease);
+  }
+
+  &.is-starred {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.email-row:hover .pc-star,
+.email-row:focus-within .pc-star {
+  opacity: 1;
 }
 
 @media (max-width: 1366px) {
@@ -1355,8 +1420,9 @@ function renderHighlight(value) {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 15px;
-  padding: 6px 15px;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px;
   background: var(--cm-glass-bg);
   -webkit-backdrop-filter: var(--cm-glass-filter);
   backdrop-filter: var(--cm-glass-filter);
@@ -1368,50 +1434,49 @@ function renderHighlight(value) {
     backdrop-filter: none;
   }
 
+  :deep(.el-checkbox) {
+    height: 28px;
+  }
+
   .header-left {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     position: relative;
-    column-gap: 20px;
-    row-gap: 8px;
-    padding-left: 2px;
-    color: var(--el-text-color-primary);;
+    column-gap: 6px;
+    row-gap: 4px;
+    color: var(--el-text-color-primary);
   }
 
   .header-right {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: start;
-    height: 100%;
-    color: var(--el-text-color-primary);;
+    display: flex;
+    align-items: center;
+    color: var(--el-text-color-primary);
 
     .email-count {
       white-space: nowrap;
-      margin-top: 6px;
       font-size: 12px;
       color: var(--cm-text-secondary);
+      font-variant-numeric: tabular-nums;
     }
   }
 
+  /* Ghost icon buttons: 28px hit area, tint only on hover */
   .icon {
     font-size: 18px;
     cursor: pointer;
-    border-radius: var(--cm-radius-xs);
+    padding: 5px;
+    border-radius: 8px;
     transition: background-color 150ms var(--cm-ease), color 150ms var(--cm-ease);
 
     &:hover {
       color: var(--cm-accent);
+      background: var(--cm-surface-3);
     }
   }
 
-  .reload {
-    margin-left: 2px;
-  }
-
   .more-icon {
-    margin-top: 8px;
-    margin-left: 15px;
+    margin-left: 6px;
   }
 }
 

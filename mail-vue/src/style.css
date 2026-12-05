@@ -173,9 +173,15 @@ button, input, select, textarea {
     --cm-shadow-float: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
     --cm-shadow-pop: 0 4px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.10);
 
-    /* Motion */
+    /* Motion — tiered durations (Linear/Vercel research), easeOutCubic family, no overshoot */
     --cm-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+    --cm-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+    --cm-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
     --cm-duration: 220ms;
+    --cm-motion-fast: 120ms;   /* hover / press */
+    --cm-motion-panel: 220ms;  /* dropdown / popover / panel */
+    --cm-motion-dialog: 280ms; /* dialog */
+    --cm-motion-drawer: 380ms; /* drawer — Motion Prompt #050 */
     --cm-scrollbar-thumb: rgba(0, 0, 0, 0.22);
 
     /* Element Plus primary → Apple blue scale */
@@ -506,4 +512,107 @@ html[data-theme-to="light"]::view-transition-old(root) {
 @keyframes vt-radial-out {
     from { clip-path: circle(var(--vt-end-radius, 0px) at var(--vt-x) var(--vt-y)); }
     to   { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
+}
+
+/* ---------- v2 motion & focus layer ---------- */
+
+/* Focus ring (Vercel structure, our colours) — keyboard focus only.
+   Text inputs keep Element Plus' own wrapper focus ring. */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+.el-menu-item:focus-visible,
+.el-dropdown-menu__item:focus-visible,
+.domain-bar:focus-visible,
+.domain-row:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--cm-surface), 0 0 0 4px var(--cm-accent);
+}
+
+/* Motion Prompt #055 · MIT License (c) 2026 Shohei Ohtaki
+   Popovers/dropdown menus: fade + 6px rise on open (panel tier 220ms).
+   Uses the standalone `translate` property so it never fights the
+   popper's own positioning transform. Close stays Element Plus' fade. */
+.el-dropdown__popper,
+.el-select__popper {
+    animation: cm-pop-in var(--cm-motion-panel) var(--cm-ease-out);
+}
+
+@keyframes cm-pop-in {
+    from { opacity: 0; translate: 0 6px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+/* Dialog tier: 280ms easeOutCubic in, 200ms easeInOutCubic out
+   (overrides Element Plus' default 300ms dialog-fade). */
+.dialog-fade-enter-active {
+    animation-duration: var(--cm-motion-dialog);
+    animation-timing-function: var(--cm-ease-out);
+}
+.dialog-fade-enter-active .el-dialog {
+    animation-duration: var(--cm-motion-dialog);
+    animation-timing-function: var(--cm-ease-out);
+}
+.dialog-fade-leave-active {
+    animation-duration: 200ms;
+    animation-timing-function: var(--cm-ease-inout);
+}
+.dialog-fade-leave-active .el-dialog {
+    animation-duration: 200ms;
+    animation-timing-function: var(--cm-ease-inout);
+}
+
+/* Menu items: hover/press tier */
+.el-menu-item {
+    transition: background-color var(--cm-motion-fast) var(--cm-ease), color var(--cm-motion-fast) var(--cm-ease);
+}
+
+/* Motion Prompt #056 · MIT License (c) 2026 Shohei Ohtaki
+   Toasts: slide up + fade in, no bounce (placement already bottom for .message-bottom). */
+.el-message {
+    animation: cm-toast-in 300ms var(--cm-ease-out);
+}
+
+@keyframes cm-toast-in {
+    from { opacity: 0; translate: 0 10px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+/* Motion Prompt #069 · MIT License (c) 2026 Shohei Ohtaki
+   Skeletons: same shape as final content (component-level), shimmer sweep
+   1.6s linear, and a 300ms delay before the placeholder fades in so fast
+   loads never flash a skeleton. Shimmer exists only on placeholders. */
+.el-skeleton.is-animated .el-skeleton__item::after {
+    animation-duration: 1.6s;
+    animation-timing-function: linear;
+}
+
+.el-skeleton {
+    animation: cm-skel-in 200ms var(--cm-ease) 300ms backwards;
+}
+
+@keyframes cm-skel-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .el-dropdown__popper,
+    .el-select__popper,
+    .el-message {
+        animation: none;
+    }
+    .el-skeleton {
+        animation: none;
+    }
+    .el-skeleton.is-animated .el-skeleton__item::after {
+        animation: none;
+    }
+    .dialog-fade-enter-active,
+    .dialog-fade-enter-active .el-dialog,
+    .dialog-fade-leave-active,
+    .dialog-fade-leave-active .el-dialog {
+        animation-duration: 1ms;
+    }
 }
