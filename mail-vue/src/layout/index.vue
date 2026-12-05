@@ -56,14 +56,13 @@ onBeforeUnmount(() => {
   height: 100%;
   z-index: 100;
   transform: translateX(-100%);
-  transition: all 100ms ease;
+  transition: transform 250ms var(--cm-ease);
 }
 
 .aside-show {
-  -webkit-box-shadow: var(--aside-right-border);
-  box-shadow: var(--aside-right-border);
+  box-shadow: inset -1px 0 0 0 var(--cm-hairline);
   transform: translateX(0);
-  transition: all 100ms ease;
+  transition: transform 250ms var(--cm-ease);
   z-index: 101;
   @media (max-width: 1025px) {
     position: fixed;
@@ -71,13 +70,14 @@ onBeforeUnmount(() => {
     left: 0;
     z-index: 101;
     height: 100%;
-    background: var(--el-bg-color);
+    background: var(--cm-surface-2);
   }
 }
 
 .el-aside {
   width: auto;
-  transition: all 100ms ease;
+  transition: transform 250ms var(--cm-ease);
+  background: var(--cm-bg);
 }
 
 .layout {
@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 
 .main-container {
   min-height: 100%;
-  background: var(--el-bg-color);
+  background: var(--cm-bg);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -101,9 +101,21 @@ onBeforeUnmount(() => {
 }
 
 .el-header {
-  background: var(--el-bg-color);
-  border-bottom: solid 1px var(--el-border-color);
+  /* Liquid Glass: the header is a floating control layer above content */
+  background: var(--cm-glass-bg);
+  -webkit-backdrop-filter: var(--cm-glass-filter);
+  backdrop-filter: var(--cm-glass-filter);
+  box-shadow: var(--cm-glass-highlight), inset 0 -1px 0 0 var(--cm-hairline);
+  border-bottom: none;
+  position: relative;
+  z-index: 50;
   padding: 0 0 0 0;
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--cm-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   @media (max-width: 767px) {
     height: 50px;
   }
@@ -115,9 +127,11 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.32);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   z-index: 99;
-  transition: all 0.3s;
+  transition: opacity 250ms var(--cm-ease);
 }
 
 .overlay-hide {

@@ -9,7 +9,7 @@
         <Icon icon="hugeicons:quill-write-01" width="22" height="22" />
         <span>{{ $t('compose') }}</span>
       </button>
-      <el-menu :collapse="false" text-color="#fff" active-text-color="#fff" style="margin-top: 6px">
+      <el-menu :collapse="false" text-color="var(--cm-text)" active-text-color="var(--cm-text)" style="margin-top: 6px">
         <el-menu-item @click="router.push({name: 'email'})" index="email"
                       :class="route.meta.name === 'email' ? 'choose-item' : ''">
           <Icon icon="hugeicons:mailbox-01" width="20" height="20" />
@@ -104,9 +104,9 @@ function openCompose() {
 }
 
 .title {
-  margin: 10px 6px;
+  margin: 14px 6px 10px;
   height: 45px;
-  border-radius: 6px;
+  border-radius: var(--cm-radius-md);
   display: flex;
   position: relative;
   font-size: 18px;
@@ -114,8 +114,9 @@ function openCompose() {
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  color: #ffffff;
-  transition: all 0.3s ease;
+  color: var(--cm-text);
+  letter-spacing: -0.02em;
+  transition: color var(--cm-duration) var(--cm-ease);
   max-width: 240px;
   padding: 0 10px;
   > div {
@@ -137,7 +138,7 @@ function openCompose() {
     position: absolute;
     font-size: 12px;
     right: 8px;
-    color: #ffffff;
+    color: var(--cm-text-secondary);
   }
 
 }
@@ -159,16 +160,24 @@ function openCompose() {
   margin-left: 12px;
   margin-bottom: 15px;
   border: 0;
-  border-radius: 8px;
-  background: #1890ff;
-  color: #ffffff;
+  border-radius: var(--cm-radius-pill);
+  background: var(--cm-accent);
+  color: var(--cm-on-accent);
   font-family: inherit;
   font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
   cursor: pointer;
+  box-shadow: var(--cm-shadow-float);
+  transition: background-color var(--cm-duration) var(--cm-ease);
 
   &:hover {
-    background: #1064c0;
+    background: var(--cm-accent-hover);
+  }
+
+  &:active {
+    background: var(--cm-accent-active);
   }
 
   @media (max-width: 767px) {
@@ -177,27 +186,37 @@ function openCompose() {
 }
 
 .manage-title {
-  margin-top: 12px;
-  padding-left: 20px;
-  color: #fff;
+  margin-top: 20px;
+  margin-bottom: 4px;
+  padding-left: 22px;
+  color: var(--cm-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .el-menu-item {
-  margin: 3px 12px !important;
-  border-radius: 6px;
-  height: 36px;
-  padding: 10px !important;
+  margin: 2px 12px !important;
+  border-radius: var(--cm-radius-sm);
+  height: 38px;
+  padding: 10px 12px !important;
+  color: var(--cm-text) !important;
+  transition: background-color 150ms var(--cm-ease), color 150ms var(--cm-ease);
 }
 
 .choose-item {
-  font-weight: 400;
+  font-weight: 600;
+  color: var(--cm-accent) !important;
   background: var(--aside-menu-active-background) !important;
-  backdrop-filter: blur(4px);
 }
 
 @media (hover: hover) {
   .el-menu-item:hover {
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: var(--aside-menu-hover-background) !important;
+  }
+  .choose-item:hover {
+    background: var(--aside-menu-active-background) !important;
   }
 }
 
@@ -207,15 +226,15 @@ function openCompose() {
 
 
 :deep(.el-scrollbar__wrap--hidden-default ) {
-  background: var(--aside-backgound) !important;
+  background: transparent !important;
 }
 
 :deep(.el-menu-item) {
-  background: var(--aside-backgound);
+  background: transparent;
 }
 
 :deep(.el-menu) {
-  background: var(--aside-backgound);
+  background: transparent;
 }
 
 .el-menu {
@@ -224,11 +243,21 @@ function openCompose() {
 }
 
 :deep(.el-divider__text) {
-  background: var(--aside-backgound);
-  color: #FFFFFF;
+  background: transparent;
+  color: var(--cm-text);
 }
 
 .scroll {
+  background: var(--aside-surface);
+  -webkit-backdrop-filter: var(--cm-glass-filter);
+  backdrop-filter: var(--cm-glass-filter);
+  box-shadow: var(--cm-glass-highlight);
+  height: 100%;
 
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--cm-surface-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 </style>

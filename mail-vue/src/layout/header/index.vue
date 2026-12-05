@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 
 :deep(.el-popper.is-pure) {
-  border-radius: 6px;
+  border-radius: var(--cm-radius-md);
 }
 
 .user-details {
@@ -385,24 +385,25 @@ onBeforeUnmount(() => {
     padding-bottom: 10px;
 
     .el-button {
-      border-radius: 6px;
-      height: 28px;
+      border-radius: var(--cm-radius-sm);
+      height: 32px;
       width: 100%;
     }
   }
 
   .details-avatar {
     margin-top: 20px;
-    height: 40px;
-    width: 40px;
-    background: var(--el-bg-color);
+    height: 44px;
+    width: 44px;
+    background: var(--cm-surface-3);
     color: var(--el-text-color-primary);
-    border: 1px solid var(--dark-border);
+    border: 1px solid var(--cm-hairline);
     font-size: 18px;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--cm-radius-pill);
   }
 }
 
@@ -470,8 +471,9 @@ onBeforeUnmount(() => {
 }
 
 .breadcrumb-item {
-  font-weight: bold;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
   color: var(--el-text-color-primary);
   overflow: hidden;
   white-space: nowrap;
@@ -489,9 +491,10 @@ onBeforeUnmount(() => {
 
   .icon-item {
     align-self: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--cm-radius-pill);
+    transition: background-color 150ms var(--cm-ease);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -509,15 +512,21 @@ onBeforeUnmount(() => {
 
     .avatar-text {
       box-sizing: border-box;
-      background: var(--el-bg-color);
+      background: var(--cm-surface-3);
       color: var(--el-text-color-primary);
       height: 32px;
       width: 32px;
       display: flex;
       justify-content: center;
       align-items: center;
-      border-radius: 8px;
-      border: 1px solid var(--dark-border);
+      font-weight: 600;
+      border-radius: var(--cm-radius-pill);
+      border: 1px solid var(--cm-hairline);
+      transition: background-color 150ms var(--cm-ease);
+    }
+
+    &:hover .avatar-text {
+      background: var(--base-fill);
     }
 
     .setting-icon {

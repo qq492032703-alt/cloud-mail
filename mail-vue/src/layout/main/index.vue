@@ -124,7 +124,7 @@ const handleResize = () => {
 }
 
 .show {
-  transition: all 100ms;
+  transition: transform 250ms var(--cm-ease), opacity 250ms var(--cm-ease);
   @media (max-width: 767px) {
     position: fixed;
     z-index: 100;
@@ -133,7 +133,7 @@ const handleResize = () => {
 }
 
 .hide {
-  transition: all 100ms;
+  transition: transform 250ms var(--cm-ease), opacity 250ms var(--cm-ease);
   position: fixed;
   transform: translateX(-100%);
   opacity: 0;
@@ -161,7 +161,7 @@ const handleResize = () => {
 
 
 .main-view {
-  background: var(--el-bg-color);
+  background: var(--cm-bg);
 }
 
 
@@ -173,7 +173,7 @@ const handleResize = () => {
   align-items: center;
   width: 100%;
   .tag {
-    background: var(--el-bg-color);
+    background: var(--cm-surface);
     margin-left: 5px;
   }
 }

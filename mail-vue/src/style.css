@@ -1,10 +1,22 @@
+/* ============================================================
+   Cloud Mail — Premium (Apple HIG / Liquid Glass) design system
+   ------------------------------------------------------------
+   Rules:
+   - Glass is ONLY for the floating control layer (header bar,
+     sidebar, dialogs, dropdowns, poppers). Content surfaces
+     (mail rows, reading pane, settings cards) stay opaque.
+   - Near-monochrome palette + ONE accent (Apple blue).
+   - Hairline borders instead of heavy borders / shadows.
+   - Long lists stay flat: no hover lift, no shadow spread,
+     no entry animations on rows (see email-scroll).
+   ============================================================ */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     scrollbar-width: thin;
-    scrollbar-color: var(--dark-border) transparent;
+    scrollbar-color: var(--cm-scrollbar-thumb) transparent;
 }
 
 html, body {
@@ -19,22 +31,25 @@ html, body {
 
 :deep(.el-input__inner:focus) {
     background-color: transparent !important;
-    border-color: #dcdfe6 !important;
+    border-color: var(--cm-hairline-strong) !important;
 }
 
 .el-table thead th {
-    font-weight: bold !important;
+    font-weight: 600 !important;
 }
 
 body {
-    font-family: Inter, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
     line-height: 1.5;
     color: var(--el-text-color-primary);
     font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 html, body {
-    background: var(--el-bg-color);
+    background: var(--cm-bg);
 }
 
 ul, ol {
@@ -57,6 +72,15 @@ button, input, select, textarea {
 
 *:focus {
     outline: none;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--cm-focus-ring);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--cm-selection);
 }
 
 .el-message {
@@ -105,78 +129,343 @@ button, input, select, textarea {
     max-height: 220px !important;
 }
 
-:root {
-    --el-color-primary: #1890ff;
-    --el-color-primary-dark-2: #1064c0;
-    --el-color-primary-light-3: #4dabff;
-    --el-color-primary-light-5: #69c0ff;
-    --el-color-primary-light-7: #91d5ff;
-    --el-color-primary-light-9: #e6f7ff;
+/* ---------- Design tokens (light) ---------- */
+:root:root {
+    /* Accent — the single chromatic colour of the UI */
+    --cm-accent: #0071E3;
+    --cm-accent-hover: #0077ED;
+    --cm-accent-active: #006EDB;
+    --cm-accent-soft: rgba(0, 113, 227, 0.10);
+    --cm-accent-softer: rgba(0, 113, 227, 0.06);
+    --cm-on-accent: #FFFFFF;
+    --cm-focus-ring: rgba(0, 113, 227, 0.45);
+    --cm-selection: rgba(0, 113, 227, 0.18);
 
-    --extra-light-fill: #FAFCFF;
-    --settings-page-background: #fafbfc;
-    --light-ill: #F5F7FA;
-    --light-border: #E4E7ED;
-    --header-actions-border: inset 0 -1px 0 0 var(--el-border-color-lighter);
-    --aside-backgound: #191A23;
-    --aside-menu-active-background: #27282D;
-    --loadding-background: rgba(255, 255, 255, 0.8);
-    --dark-border: #CDD0D6;
-    --base-fill: #F0F2F5;
-    --regular-text-color: #585d69;
-    --light-border-color: #e7e9ec;
-    --aside-right-border: 3px 0 5px rgba(0, 21, 41, .35);
-    --choose-account-background: var(--el-color-primary-light-8);
-    --el-text-color-regular: var(--el-text-color-primary);
-    --email-scroll-content-color: rgba(25, 41, 59, 0.4);
-    --search-hit-background: #ffe58f;
-    --email-hover-background: #F2F6FC;
-    --email-right-click-background: #FDF6EC;
-    --login-border: none;
-    --form-desc-color: #71717a;
-    --login-switch-color: #006be6;
-    --scrollbar-track-color: #A8ABB2;
-    --base-border-color: #DCDFE6;
-    --secondary-text-color: #909399;
+    /* Surfaces & text */
+    --cm-bg: #F5F5F7;
+    --cm-surface: #FFFFFF;
+    --cm-surface-2: #FBFBFD;
+    --cm-surface-3: #F5F5F7;
+    --cm-text: #1D1D1F;
+    --cm-text-secondary: #86868B;
+    --cm-text-tertiary: #AEAEB2;
+
+    /* Hairlines */
+    --cm-hairline: rgba(0, 0, 0, 0.08);
+    --cm-hairline-strong: rgba(0, 0, 0, 0.14);
+
+    /* Liquid Glass — floating control layer only */
+    --cm-glass-bg: rgba(255, 255, 255, 0.72);
+    --cm-glass-bg-strong: rgba(255, 255, 255, 0.82);
+    --cm-glass-border: rgba(255, 255, 255, 0.55);
+    --cm-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+    --cm-glass-filter: blur(20px) saturate(180%);
+
+    /* Radii (concentric scale) */
+    --cm-radius-xs: 6px;
+    --cm-radius-sm: 10px;
+    --cm-radius-md: 12px;
+    --cm-radius-lg: 16px;
+    --cm-radius-xl: 20px;
+    --cm-radius-pill: 999px;
+
+    /* Shadows — floating layers only, never list rows/cards on hover */
+    --cm-shadow-float: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --cm-shadow-pop: 0 4px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.10);
+
+    /* Motion */
+    --cm-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+    --cm-duration: 220ms;
+    --cm-scrollbar-thumb: rgba(0, 0, 0, 0.22);
+
+    /* Element Plus primary → Apple blue scale */
+    --el-color-primary: #0071E3;
+    --el-color-primary-dark-2: #005EBB;
+    --el-color-primary-light-3: #4D9AEA;
+    --el-color-primary-light-5: #80BDF3;
+    --el-color-primary-light-7: #B3D7F9;
+    --el-color-primary-light-8: #CCE7FC;
+    --el-color-primary-light-9: #E8F3FE;
+    --el-border-radius-base: 10px;
+    --el-border-radius-small: 8px;
+    --el-bg-color: var(--cm-surface);
+    --el-bg-color-page: var(--cm-bg);
+    --el-bg-color-overlay: var(--cm-surface);
+    --el-text-color-primary: var(--cm-text);
+    --el-text-color-regular: #424245;
+    --el-text-color-secondary: var(--cm-text-secondary);
+    --el-border-color: var(--cm-hairline-strong);
+    --el-border-color-light: var(--cm-hairline);
+    --el-border-color-lighter: var(--cm-hairline);
+    --el-border-color-extra-light: var(--cm-hairline);
+    --el-fill-color-blank: var(--cm-surface);
+    --el-box-shadow-light: var(--cm-shadow-float);
+    --el-box-shadow: var(--cm-shadow-pop);
+
+    /* Legacy app tokens, remapped */
+    --extra-light-fill: #FBFBFD;
+    --settings-page-background: #F5F5F7;
+    --light-ill: #F5F5F7;
+    --light-border: rgba(0, 0, 0, 0.08);
+    --header-actions-border: inset 0 -1px 0 0 var(--cm-hairline);
+    --aside-backgound: transparent;
+    --aside-surface: rgba(251, 251, 253, 0.78);
+    --aside-menu-active-background: var(--cm-accent-soft);
+    --aside-menu-hover-background: rgba(0, 0, 0, 0.04);
+    --loadding-background: rgba(245, 245, 247, 0.8);
+    --dark-border: rgba(0, 0, 0, 0.14);
+    --base-fill: rgba(0, 0, 0, 0.04);
+    --regular-text-color: #6E6E73;
+    --light-border-color: rgba(0, 0, 0, 0.08);
+    --aside-right-border: 1px 0 0 0 var(--cm-hairline);
+    --choose-account-background: var(--cm-accent-soft);
+    --email-scroll-content-color: rgba(29, 29, 31, 0.52);
+    --search-hit-background: #FFE58F;
+    --email-hover-background: rgba(0, 0, 0, 0.03);
+    --email-selected-background: rgba(0, 113, 227, 0.08);
+    --email-right-click-background: rgba(0, 0, 0, 0.045);
+    --login-border: rgba(0, 0, 0, 0.06);
+    --form-desc-color: #86868B;
+    --login-switch-color: #0066CC;
+    --scrollbar-track-color: rgba(0, 0, 0, 0.22);
+    --base-border-color: rgba(0, 0, 0, 0.12);
+    --secondary-text-color: #86868B;
     --message-block-color: rgba(0, 0, 0, 0);
-    --loading-hide-transition: all 200ms;
+    --loading-hide-transition: all 200ms var(--cm-ease);
     --vt-x: 50%;
     --vt-y: 50%;
     --vt-duration: 520ms;
     --vt-easing: ease-out;
 }
 
-.dark {
-    --extra-light-fill: #191919;
+/* ---------- Design tokens (dark) ---------- */
+:root:root.dark {
+    --cm-accent: #0A84FF;
+    --cm-accent-hover: #3395FF;
+    --cm-accent-active: #0A84FF;
+    --cm-accent-soft: rgba(10, 132, 255, 0.18);
+    --cm-accent-softer: rgba(10, 132, 255, 0.10);
+    --cm-focus-ring: rgba(10, 132, 255, 0.55);
+    --cm-selection: rgba(10, 132, 255, 0.28);
+
+    --cm-bg: #000000;
+    --cm-surface: #1C1C1E;
+    --cm-surface-2: #2C2C2E;
+    --cm-surface-3: #3A3A3C;
+    --cm-text: #F5F5F7;
+    --cm-text-secondary: #98989F;
+    --cm-text-tertiary: #636366;
+
+    --cm-hairline: rgba(255, 255, 255, 0.12);
+    --cm-hairline-strong: rgba(255, 255, 255, 0.20);
+
+    --cm-glass-bg: rgba(28, 28, 30, 0.72);
+    --cm-glass-bg-strong: rgba(28, 28, 30, 0.85);
+    --cm-glass-border: rgba(255, 255, 255, 0.14);
+    --cm-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --cm-shadow-float: 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --cm-shadow-pop: 0 4px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
+    --cm-scrollbar-thumb: rgba(255, 255, 255, 0.28);
+
+    --el-color-primary: #0A84FF;
+    --el-color-primary-dark-2: #0870D9;
+    --el-color-primary-light-3: #3D9BFF;
+    --el-color-primary-light-5: #70B2FF;
+    --el-color-primary-light-7: #A3CBFF;
+    --el-color-primary-light-8: #BCD9FF;
+    --el-color-primary-light-9: #1E3A56;
+    --el-bg-color: var(--cm-surface);
+    --el-bg-color-page: var(--cm-bg);
+    --el-bg-color-overlay: var(--cm-surface-2);
+    --el-text-color-primary: var(--cm-text);
+    --el-text-color-regular: #D1D1D6;
+    --el-text-color-secondary: var(--cm-text-secondary);
+    --el-border-color: var(--cm-hairline-strong);
+    --el-border-color-light: var(--cm-hairline);
+    --el-border-color-lighter: var(--cm-hairline);
+    --el-border-color-extra-light: var(--cm-hairline);
+    --el-fill-color-blank: var(--cm-surface);
+
+    --extra-light-fill: #1C1C1E;
     --settings-page-background: var(--extra-light-fill);
-    --light-ill: #262727;
-    --light-border: #414243;
-    --aside-backgound: #141414;
-    --aside-menu-active-background: rgba(255, 255, 255, 0.08);
-    --header-actions-border: inset 0 -1px 0 0 var(--el-border-color-lighter);
-    --loadding-background: rgba(0, 0, 0, 0.3);
-    --dark-border: #636466;
-    --base-fill: #303030;
-    --regular-text-color: #bfbdbc;
-    --light-border-color: #414243;
-    --aside-right-border: 3px 0 5px #0A0A0A;
-    --choose-account-background: #39393A;
-    --email-scroll-content-color: rgba(255, 255, 255, 0.3);
-    --search-hit-background: #8a6a12;
-    --email-hover-background: #1D1E1F;
-    --email-right-click-background: var(--email-hover-background);
-    --login-border: none;
-    --form-desc-color: #8D9095;
-    --login-switch-color: rgb(102, 177, 255);
-    --scrollbar-track-color: #8D9095;
-    --base-border-color: #4C4D4F;
-    --secondary-text-color: #A3A6AD;
-    --message-block-color: rgba(30, 30, 30, 0.2);
-    --el-border-color: #414243 !important;
+    --light-ill: #2C2C2E;
+    --light-border: rgba(255, 255, 255, 0.12);
+    --aside-surface: rgba(28, 28, 30, 0.78);
+    --aside-menu-active-background: var(--cm-accent-soft);
+    --aside-menu-hover-background: rgba(255, 255, 255, 0.06);
+    --loadding-background: rgba(0, 0, 0, 0.45);
+    --dark-border: rgba(255, 255, 255, 0.20);
+    --base-fill: rgba(255, 255, 255, 0.08);
+    --regular-text-color: #AEAEB2;
+    --light-border-color: rgba(255, 255, 255, 0.12);
+    --aside-right-border: 1px 0 0 0 var(--cm-hairline);
+    --choose-account-background: #2C2C2E;
+    --email-scroll-content-color: rgba(245, 245, 247, 0.45);
+    --search-hit-background: #8A6A12;
+    --email-hover-background: rgba(255, 255, 255, 0.04);
+    --email-selected-background: rgba(10, 132, 255, 0.14);
+    --email-right-click-background: rgba(255, 255, 255, 0.06);
+    --login-border: rgba(255, 255, 255, 0.10);
+    --form-desc-color: #98989F;
+    --login-switch-color: #409CFF;
+    --scrollbar-track-color: rgba(255, 255, 255, 0.28);
+    --base-border-color: rgba(255, 255, 255, 0.18);
+    --secondary-text-color: #98989F;
+    --message-block-color: rgba(28, 28, 30, 0.35);
 }
 
+/* ---------- Global Element Plus polish ---------- */
+.el-button {
+    border-radius: var(--cm-radius-sm);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: background-color var(--cm-duration) var(--cm-ease),
+                border-color var(--cm-duration) var(--cm-ease),
+                color var(--cm-duration) var(--cm-ease);
+}
+.el-button--primary {
+    --el-button-bg-color: var(--cm-accent);
+    --el-button-border-color: transparent;
+    --el-button-hover-bg-color: var(--cm-accent-hover);
+    --el-button-hover-border-color: transparent;
+    --el-button-active-bg-color: var(--cm-accent-active);
+    --el-button-active-border-color: transparent;
+}
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+    border-radius: var(--cm-radius-sm) !important;
+    box-shadow: 0 0 0 1px var(--cm-hairline) inset !important;
+    transition: box-shadow var(--cm-duration) var(--cm-ease),
+                background-color var(--cm-duration) var(--cm-ease);
+}
+.el-input__wrapper:hover,
+.el-select__wrapper:hover {
+    box-shadow: 0 0 0 1px var(--cm-hairline-strong) inset !important;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+    box-shadow: 0 0 0 1px var(--cm-accent) inset, 0 0 0 4px var(--cm-accent-softer) !important;
+}
 .el-input {
     --el-input-text-color: var(--el-text-color-primary) !important;
+}
+.el-card {
+    border-radius: var(--cm-radius-lg);
+    border-color: var(--cm-hairline);
+    box-shadow: none;
+}
+.el-dialog {
+    border-radius: var(--cm-radius-lg) !important;
+    background: var(--cm-glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--cm-glass-filter);
+    backdrop-filter: var(--cm-glass-filter);
+    box-shadow: var(--cm-glass-highlight), var(--cm-shadow-pop) !important;
+    overflow: hidden;
+}
+.el-overlay {
+    background-color: rgba(0, 0, 0, 0.28);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.el-message-box {
+    border-radius: var(--cm-radius-lg) !important;
+    background: var(--cm-glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--cm-glass-filter);
+    backdrop-filter: var(--cm-glass-filter);
+    box-shadow: var(--cm-glass-highlight), var(--cm-shadow-pop) !important;
+    border: none !important;
+}
+.el-popper,
+.el-dropdown__popper,
+.el-select__popper,
+.el-picker__popper {
+    border-radius: var(--cm-radius-md) !important;
+    background: var(--cm-glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--cm-glass-filter);
+    backdrop-filter: var(--cm-glass-filter);
+    box-shadow: var(--cm-glass-highlight), var(--cm-shadow-pop) !important;
+    border: 1px solid var(--cm-hairline) !important;
+    overflow: hidden;
+}
+.el-dropdown-menu,
+.el-select-dropdown,
+.el-menu--popup {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 6px !important;
+}
+.el-dropdown-menu__item,
+.el-select-dropdown__item {
+    border-radius: var(--cm-radius-xs);
+    transition: background-color 150ms var(--cm-ease), color 150ms var(--cm-ease);
+}
+.el-dropdown-menu__item:not(.is-disabled):focus,
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-select-dropdown__item.is-hovering {
+    background-color: var(--cm-accent-softer) !important;
+    color: var(--cm-text) !important;
+}
+.el-select-dropdown__item.is-selected {
+    color: var(--cm-accent);
+}
+.el-message,
+.el-notification {
+    border-radius: var(--cm-radius-md) !important;
+    background: var(--cm-glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--cm-glass-filter);
+    backdrop-filter: var(--cm-glass-filter);
+    box-shadow: var(--cm-glass-highlight), var(--cm-shadow-pop) !important;
+    border: 1px solid var(--cm-hairline) !important;
+}
+.el-tag {
+    border-radius: var(--cm-radius-pill);
+    border-color: var(--cm-hairline);
+}
+.el-pagination .btn-prev,
+.el-pagination .btn-next,
+.el-pagination .el-pager li {
+    border-radius: var(--cm-radius-xs) !important;
+}
+.el-switch.is-checked .el-switch__core {
+    background-color: var(--cm-accent);
+    border-color: var(--cm-accent);
+}
+.el-checkbox__inner,
+.el-radio__inner {
+    transition: background-color 150ms var(--cm-ease), border-color 150ms var(--cm-ease);
+}
+.el-table {
+    --el-table-border-color: var(--cm-hairline);
+    --el-table-header-bg-color: var(--cm-surface-2);
+    --el-table-row-hover-bg-color: var(--email-hover-background);
+}
+
+/* Slim, quiet scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+    background: var(--cm-scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- Accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency: reduce) {
+    .el-dialog, .el-message-box, .el-popper, .el-message, .el-notification {
+        background: var(--cm-surface) !important;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }
 
 /* 视图过渡，基于径向剪裁 */

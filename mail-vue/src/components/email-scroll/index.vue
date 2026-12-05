@@ -1050,7 +1050,8 @@ function renderHighlight(value) {
   cursor: pointer;
   align-items: center;
   position: relative;
-  transition: background 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  /* Long list (100+ rows): flat only — background colour change, nothing else */
+  transition: background-color 150ms var(--cm-ease);
   height: 48px;
   @media (max-width: 1366px) {
     height: 83px;
@@ -1143,6 +1144,7 @@ function renderHighlight(value) {
 
     .email-sender {
       color: var(--el-text-color-primary);
+      letter-spacing: -0.01em;
       display: grid;
       grid-template-columns: auto 1fr auto;
 
@@ -1245,8 +1247,12 @@ function renderHighlight(value) {
         max-width: 170px;
         height: 20px;
         line-height: 20px;
-        font-size: 14px;
-        color: var(--el-text-color-primary);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 0 7px;
+        border-radius: var(--cm-radius-pill);
+        background: var(--el-color-primary-light-9);
+        color: var(--cm-accent);
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -1307,7 +1313,7 @@ function renderHighlight(value) {
   &[data-checked="true"]:hover,
   &.right-checked[data-checked="true"],
   &.right-checked[data-checked="true"]:hover {
-    background-color: var(--email-hover-background);
+    background-color: var(--email-selected-background);
   }
 }
 
@@ -1345,12 +1351,22 @@ function renderHighlight(value) {
 }
 
 .header-actions {
+  /* Toolbar = control layer: translucent glass over the list */
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 15px;
-  padding: 3px 15px;
+  padding: 6px 15px;
+  background: var(--cm-glass-bg);
+  -webkit-backdrop-filter: var(--cm-glass-filter);
+  backdrop-filter: var(--cm-glass-filter);
   box-shadow: var(--header-actions-border);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--cm-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 
   .header-left {
     display: flex;
@@ -1373,12 +1389,20 @@ function renderHighlight(value) {
     .email-count {
       white-space: nowrap;
       margin-top: 6px;
+      font-size: 12px;
+      color: var(--cm-text-secondary);
     }
   }
 
   .icon {
     font-size: 18px;
     cursor: pointer;
+    border-radius: var(--cm-radius-xs);
+    transition: background-color 150ms var(--cm-ease), color 150ms var(--cm-ease);
+
+    &:hover {
+      color: var(--cm-accent);
+    }
   }
 
   .reload {

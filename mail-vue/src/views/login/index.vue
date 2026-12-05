@@ -150,7 +150,7 @@
       </div>
     </el-dialog>
     <a v-show="settingStore.settings.projectLink" class="github" href="https://github.com/maillab/cloud-mail">
-      <Icon icon="mingcute:github-line" color="#1890ff" width="20" height="20" />
+      <Icon icon="mingcute:github-line" color="#0071E3" width="20" height="20" />
     </a>
   </div>
 </template>
@@ -680,7 +680,10 @@ function submitRegister() {
 }
 
 .container {
+  /* Liquid Glass sign-in panel floating over the backdrop */
   background: v-bind(loginOpacity);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
   padding-left: 40px;
   padding-right: 40px;
   display: flex;
@@ -689,7 +692,7 @@ function submitRegister() {
   width: 450px;
   height: 100%;
   border-left: 1px solid var(--login-border);
-  box-shadow: var(--el-box-shadow-light);
+  box-shadow: inset 1px 0 0 0 rgba(255, 255, 255, 0.35), -8px 0 32px rgba(0, 0, 0, 0.04);
   @media (max-width: 1024px) {
     padding: 20px 18px;
     width: 384px;
@@ -697,8 +700,9 @@ function submitRegister() {
   }
   @media (max-width: 767px) {
     border: 1px solid var(--login-border);
-    padding: 20px 18px;
-    border-radius: 6px;
+    padding: 28px 22px;
+    border-radius: var(--cm-radius-xl);
+    box-shadow: var(--cm-shadow-float);
     height: fit-content;
     width: 100%;
     margin-right: 18px;
@@ -706,20 +710,26 @@ function submitRegister() {
   }
 
   .btn {
-    height: 36px;
+    height: 44px;
     width: 100%;
-    border-radius: 6px;
+    border-radius: var(--cm-radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .form-desc {
-    margin-top: 5px;
-    margin-bottom: 18px;
+    margin-top: 6px;
+    margin-bottom: 24px;
+    font-size: 14px;
     color: var(--form-desc-color);
   }
 
   .form-title {
-    font-weight: bold;
-    font-size: 22px !important;
+    font-weight: 700;
+    font-size: 28px !important;
+    letter-spacing: -0.02em;
+    color: var(--cm-text);
   }
 
   .switch {
@@ -733,22 +743,22 @@ function submitRegister() {
   }
 
   :deep(.el-input__wrapper) {
-    border-radius: 6px;
+    border-radius: var(--cm-radius-sm);
     background: var(--el-bg-color);
   }
 
   .email-input :deep(.el-input__wrapper) {
-    border-radius: 6px 0 0 6px;
+    border-radius: var(--cm-radius-sm) 0 0 var(--cm-radius-sm);
     background: var(--el-bg-color);
   }
 
   .el-input {
-    height: 38px;
+    height: 44px;
     width: 100%;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 
     :deep(.el-input__inner) {
-      height: 36px;
+      height: 42px;
     }
   }
 }
@@ -799,7 +809,7 @@ function submitRegister() {
   padding-left: 8px !important;
   padding-right: 4px !important;
   background: var(--el-bg-color);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--cm-radius-sm) var(--cm-radius-sm) 0;
 }
 
 :deep(.el-button+.el-button) {
@@ -829,6 +839,10 @@ function submitRegister() {
 }
 
 
+html.dark #login-box {
+  background: linear-gradient(180deg, #1C1C1E 0%, #000000 60%, #000000 100%);
+}
+
 .oauth-loading {
   position: fixed;
   display: flex;
@@ -855,7 +869,8 @@ function submitRegister() {
 
 #login-box {
   position: relative;
-  background: linear-gradient(to bottom, #2980b9, #6dd5fa, #fff);
+  /* Quiet Apple-gray backdrop; the glass panel carries the focus */
+  background: linear-gradient(180deg, #FBFBFD 0%, #F5F5F7 55%, #E8E8ED 100%);
   font: 100% Arial, sans-serif;
   height: 100%;
   margin: 0;
@@ -909,7 +924,8 @@ function submitRegister() {
 .cloud {
   background: linear-gradient(to bottom, #fff 5%, #f1f1f1 100%);
   border-radius: 100px;
-  box-shadow: 0 8px 5px rgba(0, 0, 0, 0.1);
+  opacity: 0.55;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
   height: 120px;
   width: 350px;
   position: relative;
