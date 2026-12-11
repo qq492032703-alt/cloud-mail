@@ -24,6 +24,7 @@ const en = {
     newPassword: 'New password',
     confirmPassword: 'Confirm password',
     add: 'Add',
+    randomPrefix: 'Random',
     manage: 'Manage',
     rename: 'Rename',
     delete: 'Delete',

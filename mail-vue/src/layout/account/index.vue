@@ -138,9 +138,12 @@
             </div>
           </template>
         </el-input>
-        <el-button class="btn" type="primary" @click="submit" :loading="addLoading"
-        >{{ $t('add') }}
-        </el-button>
+        <div class="btn-row">
+          <el-button class="btn-random" @click="randomPrefix">{{ $t('randomPrefix') }}</el-button>
+          <el-button class="btn-add" type="primary" @click="submit" :loading="addLoading"
+          >{{ $t('add') }}
+          </el-button>
+        </div>
       </div>
       <div
           ref="turnstileContainer"
@@ -522,8 +525,20 @@ function changeAccount(account) {
   accountStore.currentAccount = account
 }
 
+function randomPrefix() {
+  const letters = 'abcdefghijklmnopqrstuvwxyz'
+  const chars = letters + '0123456789'
+  const len = Math.max(10, settingStore.settings.minEmailPrefix || 0)
+  const buf = new Uint32Array(len)
+  crypto.getRandomValues(buf)
+  let s = letters[buf[0] % letters.length]
+  for (let i = 1; i < len; i++) s += chars[buf[i] % chars.length]
+  addForm.email = s
+}
+
 function add() {
   addForm.suffix = addForm.suffix || settingStore.domainList[0]
+  randomPrefix()
   showAdd.value = true
   setTimeout(() => {
     addRef.value.focus()
@@ -993,6 +1008,16 @@ path[fill="#ffdda1"] {
   .btn {
     width: 100%;
     margin-top: 15px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+
+    .btn-add {
+      flex: 1;
+    }
   }
 
   .item {

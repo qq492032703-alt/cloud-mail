@@ -24,6 +24,7 @@ const zh = {
     newPassword: '新的密码',
     confirmPassword: '确认密码',
     add: '添加',
+    randomPrefix: '随机前缀',
     manage: '管理',
     rename: '改名',
     delete: '删除',
